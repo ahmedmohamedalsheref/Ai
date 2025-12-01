@@ -16,35 +16,34 @@ class AuthController extends Controller
      * User Login
      */
     public function login(LoginRequest $request): JsonResponse
-    {
-        // Find user by username
-        $user = User::where('username', $request->username)->first();
+{
 
-        // Check if user exists and password is correct
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid credentials'
-            ], 401);
-        }
+    // Find user by username
+    $user = User::where('username', $request->username)->first();
 
-        // Create token
-        $token = $user->createToken('auth_token')->plainTextToken;
-
+    // Check credentials
+    if (!$user || !Hash::check($request->password, $user->password)) {
         return response()->json([
-            'success' => true,
-            'message' => 'Login successful',
-            'data' => [
-                'user' => [
-                    'id' => $user->id,
-                    'username' => $user->username,
-                    'email' => $user->email,
-                    'role' => $user->role,
-                ],
-                'token' => $token,
-            ]
-        ], 200);
+            'success' => false,
+            'message' => 'Invalid credentials'
+        ], 401);
     }
+
+    // Create token
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Login successful',
+        'data' => [
+            'user' => [
+                'id' => $user->id,
+                'username' => $user->username,
+            ],
+            'token' => $token,
+        ]
+    ], 200);
+}
 
     /**
      * User Registration
@@ -68,16 +67,16 @@ class AuthController extends Controller
                 'user' => [
                     'id' => $user->id,
                     'username' => $user->username,
-                    'email' => $user->email,
+
                 ],
                 'token' => $token,
             ]
         ], 201);
     }
 
-    /**
-     * User Logout
-     */
+    
+     // User Logout
+   
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
